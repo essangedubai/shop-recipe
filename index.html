@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop the Recipe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #111; }
+
+  .hub { padding: 0 0 3rem; }
+  .hub-header { text-align: center; padding: 2.5rem 1rem 2rem; }
+  .hub-header .handle { font-size: 13px; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .hub-header h1 { font-size: 26px; font-weight: 500; }
+  .hub-header p { font-size: 14px; color: #888; margin-top: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .grid-item { position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+  .grid-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+  .grid-item:hover img { transform: scale(1.04); }
+  .grid-item .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background 0.3s; display: flex; align-items: flex-end; padding: 10px; }
+  .grid-item:hover .overlay { background: rgba(0,0,0,0.35); }
+  .grid-item .overlay-text { color: #fff; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.3s; }
+  .grid-item:hover .overlay-text { opacity: 1; }
+  .grid-item .shop-badge { position: absolute; top: 8px; right: 8px; background: #fff; color: #111; font-size: 10px; font-weight: 500; padding: 3px 7px; border-radius: 20px; letter-spacing: 0.04em; }
+
+  .recipe-page { display: none; padding: 0 0 4rem; }
+
+  .recipe-hero { position: relative; width: 100%; aspect-ratio: 4/3; max-height: 340px; overflow: hidden; }
+  .recipe-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .recipe-hero .back-btn { position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,0.9); border: none; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+  .recipe-content { padding: 1.5rem 1rem 0; max-width: 600px; margin: 0 auto; }
+  .recipe-title { font-size: 22px; font-weight: 500; }
+  .recipe-meta { display: flex; gap: 16px; margin-top: 8px; }
+  .recipe-meta span { font-size: 13px; color: #888; display: flex; align-items: center; gap: 4px; }
+
+  .section { margin-top: 2rem; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #aaa; margin-bottom: 12px; }
+
+  .shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0.5px solid #e5e5e5; border-radius: 12px; margin-bottom: 8px; background: #fff; }
+  .shop-item-icon { width: 36px; height: 36px; border-radius: 8px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+  .shop-item-info { flex: 1; min-width: 0; }
+  .shop-item-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-item-brand { font-size: 12px; color: #888; }
+  .shop-btn { flex-shrink: 0; padding: 6px 14px; background: #fff; border: 0.5px solid #ccc; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; color: #111; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+  .shop-btn:hover { background: #f5f5f5; }
+
+  .steps-list {}
+  .step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid #e5e5e5; }
+  .step:last-child { border-bottom: none; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: #f5f5f5; border: 0.5px solid #e5e5e5; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #888; margin-top: 1px; }
+  .step-text { font-size: 14px; line-height: 1.6; }
+
+  .notes-box { background: #f9f9f9; border-radius: 12px; padding: 1rem 1.25rem; font-size: 14px; color: #555; line-height: 1.7; }
+  .notes-box p { margin-bottom: 6px; }
+  .notes-box p:last-child { margin-bottom: 0; }
+
+  @media (max-width: 480px) {
+    .recipe-hero { max-height: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hub" id="hub">
+  <div class="hub-header">
+    <div class="handle">@yourhandle</div>
+    <h1>Shop the recipe</h1>
+    <p>Every ingredient & tool, linked. Tap a recipe to start shopping.</p>
+  </div>
+  <div class="grid">
+    <div class="grid-item" onclick="openRecipe('pasta')">
+      <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&q=80" alt="Brown butter pasta">
+      <div class="overlay"><span class="overlay-text">Brown butter pasta</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+    <div class="grid-item" onclick="openRecipe('cake')">
+      <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80" alt="Pistachio cake">
+      <div class="overlay"><span class="overlay-text">Pistachio cake</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+    <div class="grid-item" onclick="openRecipe('salad')">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80" alt="Whipped feta salad">
+      <div class="overlay"><span class="overlay-text">Whipped feta salad</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+    <div class="grid-item" onclick="openRecipe('eggs')">
+      <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&q=80" alt="Soft scrambled eggs">
+      <div class="overlay"><span class="overlay-text">Soft scrambled eggs</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+    <div class="grid-item" onclick="openRecipe('salmon')">
+      <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=80" alt="Miso glazed salmon">
+      <div class="overlay"><span class="overlay-text">Miso glazed salmon</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+    <div class="grid-item" onclick="openRecipe('cookies')">
+      <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&q=80" alt="Brown butter cookies">
+      <div class="overlay"><span class="overlay-text">Brown butter cookies</span></div>
+      <div class="shop-badge">Shop</div>
+    </div>
+  </div>
+</div>
+
+<!-- PASTA -->
+<div class="recipe-page" id="recipe-pasta">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80" alt="Brown butter pasta">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Brown butter pasta</div>
+    <div class="recipe-meta"><span>⏱ 20 min</span><span>👥 Serves 2</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🧈</div><div class="shop-item-info"><div class="shop-item-name">Unsalted butter</div><div class="shop-item-brand">Président — Careem</div></div><a class="shop-btn" href="https://careem.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🍝</div><div class="shop-item-info"><div class="shop-item-name">Spaghetti</div><div class="shop-item-brand">De Cecco — Kibsons</div></div><a class="shop-btn" href="https://kibsons.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🧀</div><div class="shop-item-info"><div class="shop-item-name">Pecorino romano</div><div class="shop-item-brand">Agriform — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🌿</div><div class="shop-item-info"><div class="shop-item-name">Fresh sage</div><div class="shop-item-brand">Kibsons fresh herbs</div></div><a class="shop-btn" href="https://kibsons.com" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🍳</div><div class="shop-item-info"><div class="shop-item-name">Stainless steel pan</div><div class="shop-item-brand">All-Clad D3 — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🥄</div><div class="shop-item-info"><div class="shop-item-name">Silicone spatula</div><div class="shop-item-brand">GIR — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Bring a large pot of heavily salted water to a boil. Cook pasta until 2 minutes before al dente.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Melt butter in a wide pan over medium heat. Add sage leaves. Swirl constantly until butter turns golden and smells nutty, about 4 minutes.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Reserve 1 cup pasta water. Drain pasta and add directly to the brown butter pan.</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Add a splash of pasta water and toss aggressively off the heat. Finish with grated pecorino and more pasta water until glossy.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>The butter will foam, then the foam will subside — that's when you're close. Pull it the moment it smells like hazelnuts.</p><p>Don't skimp on pasta water. It's the sauce.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- CAKE -->
+<div class="recipe-page" id="recipe-cake">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80" alt="Pistachio cake">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Pistachio cake</div>
+    <div class="recipe-meta"><span>⏱ 1 hr 10 min</span><span>👥 Serves 8</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🫘</div><div class="shop-item-info"><div class="shop-item-name">Raw pistachios</div><div class="shop-item-brand">Rostaa — Kibsons</div></div><a class="shop-btn" href="https://kibsons.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🧈</div><div class="shop-item-info"><div class="shop-item-name">Unsalted butter</div><div class="shop-item-brand">Président — Careem</div></div><a class="shop-btn" href="https://careem.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🥚</div><div class="shop-item-info"><div class="shop-item-name">Free-range eggs</div><div class="shop-item-brand">Happy Eggs — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🎂</div><div class="shop-item-info"><div class="shop-item-name">9" round cake tin</div><div class="shop-item-brand">Nordic Ware — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">⚙️</div><div class="shop-item-info"><div class="shop-item-name">Stand mixer</div><div class="shop-item-brand">KitchenAid Artisan — Noon</div></div><a class="shop-btn" href="https://noon.com" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Blend pistachios to a fine meal. Cream butter and sugar until pale and fluffy, about 5 minutes.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Add eggs one at a time. Fold in pistachio meal and a pinch of salt.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Bake at 170°C for 45–50 minutes until a skewer comes out clean.</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Cool fully before topping with whipped cream and crushed pistachios.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>Don't over-blend the pistachios — you want a meal, not a paste.</p><p>The cake is naturally dense and moist. It keeps well for 3 days wrapped at room temperature.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SALAD -->
+<div class="recipe-page" id="recipe-salad">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80" alt="Whipped feta salad">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Whipped feta salad</div>
+    <div class="recipe-meta"><span>⏱ 15 min</span><span>👥 Serves 2</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🧀</div><div class="shop-item-info"><div class="shop-item-name">Block feta</div><div class="shop-item-brand">Dodoni — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🫒</div><div class="shop-item-info"><div class="shop-item-name">Extra virgin olive oil</div><div class="shop-item-brand">Kirkland — Carrefour UAE</div></div><a class="shop-btn" href="https://www.carrefouruae.com" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🍶</div><div class="shop-item-info"><div class="shop-item-name">Food processor</div><div class="shop-item-brand">Cuisinart — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Blend feta with a drizzle of olive oil and a squeeze of lemon until completely smooth and whipped.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Spread onto a plate. Top with seasonal greens, cucumber, and a generous drizzle of olive oil.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Finish with flaky salt and cracked pepper. Serve immediately.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>Only use block feta — crumbled feta won't whip as smoothly. Greek PDO feta is worth it here.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- EGGS -->
+<div class="recipe-page" id="recipe-eggs">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80" alt="Soft scrambled eggs">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Soft scrambled eggs</div>
+    <div class="recipe-meta"><span>⏱ 8 min</span><span>👥 Serves 1</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🥚</div><div class="shop-item-info"><div class="shop-item-name">Free-range eggs</div><div class="shop-item-brand">Happy Eggs — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🧈</div><div class="shop-item-info"><div class="shop-item-name">Unsalted butter</div><div class="shop-item-brand">Président — Careem</div></div><a class="shop-btn" href="https://careem.com" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🍳</div><div class="shop-item-info"><div class="shop-item-name">Non-stick pan</div><div class="shop-item-brand">Scanpan — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Crack eggs directly into a cold non-stick pan with butter. Do not whisk first.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Turn heat to low. Stir constantly with a rubber spatula, pulling the eggs from the edges.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Remove from heat while still slightly underdone — residual heat finishes them. Season and serve immediately.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>Low and slow is the whole method. The moment the eggs look done in the pan, they're overdone on the plate.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SALMON -->
+<div class="recipe-page" id="recipe-salmon">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80" alt="Miso glazed salmon">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Miso glazed salmon</div>
+    <div class="recipe-meta"><span>⏱ 25 min</span><span>👥 Serves 2</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🐟</div><div class="shop-item-info"><div class="shop-item-name">Atlantic salmon fillet</div><div class="shop-item-brand">Fish market — Kibsons</div></div><a class="shop-btn" href="https://kibsons.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🫙</div><div class="shop-item-info"><div class="shop-item-name">White miso paste</div><div class="shop-item-brand">Hikari — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🍯</div><div class="shop-item-info"><div class="shop-item-name">Honey</div><div class="shop-item-brand">Sidr — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🔲</div><div class="shop-item-info"><div class="shop-item-name">Baking tray with rack</div><div class="shop-item-brand">USA Pan — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Mix miso, honey, and a splash of soy. Coat salmon and marinate at least 20 minutes.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Broil on high for 8–10 minutes until caramelised and just cooked through.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Rest 2 minutes. Serve over steamed rice with sesame and spring onion.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>The longer the marinade, the deeper the flavour. Overnight in the fridge works beautifully.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- COOKIES -->
+<div class="recipe-page" id="recipe-cookies">
+  <div class="recipe-hero">
+    <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=80" alt="Brown butter cookies">
+    <button class="back-btn" onclick="goBack()">← All recipes</button>
+  </div>
+  <div class="recipe-content">
+    <div class="recipe-title">Brown butter cookies</div>
+    <div class="recipe-meta"><span>⏱ 45 min</span><span>👥 Makes 24</span></div>
+    <div class="section">
+      <div class="section-label">Ingredients — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">🧈</div><div class="shop-item-info"><div class="shop-item-name">Unsalted butter</div><div class="shop-item-brand">Président — Careem</div></div><a class="shop-btn" href="https://careem.com" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🍫</div><div class="shop-item-info"><div class="shop-item-name">70% dark chocolate</div><div class="shop-item-brand">Valrhona — Waitrose UAE</div></div><a class="shop-btn" href="https://www.waitrose.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🌾</div><div class="shop-item-info"><div class="shop-item-name">Bread flour</div><div class="shop-item-brand">King Arthur — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Tools — tap to shop</div>
+      <div class="shop-item"><div class="shop-item-icon">⚖️</div><div class="shop-item-info"><div class="shop-item-name">Digital kitchen scale</div><div class="shop-item-brand">OXO — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+      <div class="shop-item"><div class="shop-item-icon">🥄</div><div class="shop-item-info"><div class="shop-item-name">Cookie scoop</div><div class="shop-item-brand">OXO — Amazon AE</div></div><a class="shop-btn" href="https://amazon.ae" target="_blank">Shop ↗</a></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Steps</div>
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Brown the butter, let it cool to room temperature. Beat with sugars until fluffy.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Add eggs and vanilla. Fold in flour, salt, and chopped chocolate chunks.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Rest dough in the fridge for at least 1 hour (overnight preferred).</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Bake at 180°C for 11 minutes. They will look underdone — that's correct. Cool on the tray.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><p>Resting the dough is not optional. It deepens flavour and improves texture significantly.</p><p>Use bread flour for chewier cookies, all-purpose for crispier edges.</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openRecipe(id) {
+    document.getElementById('hub').style.display = 'none';
+    document.querySelectorAll('.recipe-page').forEach(p => p.style.display = 'none');
+    const page = document.getElementById('recipe-' + id);
+    if (page) { page.style.display = 'block'; window.scrollTo(0,0); }
+  }
+  function goBack() {
+    document.querySelectorAll('.recipe-page').forEach(p => p.style.display = 'none');
+    document.getElementById('hub').style.display = 'block';
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>
